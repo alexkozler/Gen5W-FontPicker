@@ -4,6 +4,10 @@
 
 Change the font of the whole head unit. Font Picker is a [NEMESIS](https://github.com/xwtk/hmg_nemesis) package for Hyundai, Kia and Genesis cars with a Gen5W head unit (Android 4.4). It lists about 2,000 fonts from Google Fonts, takes your own from a USB drive, shows how each one looks, and sets the one you pick from the next restart.
 
+Font Picker is free. If it is useful to you, you can support the work on it; sponsoring is entirely optional.
+
+[![Sponsor via GitHub](https://img.shields.io/badge/Sponsor%20via%20GitHub-FAFAFA?style=for-the-badge&logo=githubsponsors&logoColor=black)](https://github.com/sponsors/alexkozler)
+
 **Checked against 20 firmware versions** of Hyundai, Ioniq, Kia and Genesis, from 231215 to 261103: North America, Korea, the Middle East, India and Brazil. [The full list](#where-it-works) says what that covers.
 
 ![Browsing Google Fonts](docs/browse.png)
@@ -78,3 +82,11 @@ python build.py --new-key
 ```
 
 The packages land in `dist`. `ANDROID_HOME` and `JAVA_HOME`, or `--sdk` and `--jdk`, say where the tools are. `--new-key` makes a signing key of your own in `keys` the first time. The car only updates an app signed with the same key, so uninstall the released one before you install your own.
+
+## License and credits
+
+Font Picker is copyright (C) 2026 Alex Kozler. It is free software: you can redistribute it and/or modify it under the terms of the [GNU Affero General Public License](LICENSE) as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the license for more details.
+
+The license covers Font Picker's own work. The factory apps that `package/files/porter` describes belong to the car maker, and each font keeps its own license.
+
+Font Picker relies on [NEMESIS](https://github.com/xwtk/hmg_nemesis) by xwtk.
