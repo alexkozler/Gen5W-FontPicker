@@ -18,7 +18,7 @@ Font Picker is free. If it is useful to you, you can support the work on it; spo
 
 The chosen font in another app, NEMESIS Manager:
 
-![NEMESIS Manager in Montserrat](docs/manager.png)
+![NEMESIS Manager in Permanent Marker](docs/manager.png)
 
 ## Install
 
