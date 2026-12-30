@@ -45,6 +45,12 @@ final class Mine {
         final String md5;
         /** How much wider than the factory font text still is, in percent. */
         final int wider;
+        /** Tails of letters hang out of the line. */
+        final boolean cut;
+        /** Saved by a version before 1.0.1, which did not look at tails. */
+        private final boolean old;
+        /** The head unit has it, and it would fit better if it was applied again. */
+        boolean again;
         final File regular, bold;
 
         Item(File dir) throws IOException {
@@ -54,6 +60,8 @@ final class Mine {
             font = new Font(l[0]);
             md5 = m[0];
             wider = Integer.parseInt(m[1]);
+            old = m.length < 3;
+            cut = !old && m[2].equals("1");
             regular = new File(dir, "Regular.ttf");
             File b = new File(dir, "Bold.ttf");
             bold = b.exists() ? b : regular; // (kept once when they are the same)
@@ -63,6 +71,7 @@ final class Mine {
             font = factory;
             md5 = "factory";
             wider = 0;
+            old = cut = false;
             regular = STOCK.exists() ? STOCK : new File(SYSTEM);
             bold = null; // (Android thickens the regular one: this is only to look at)
         }
@@ -98,6 +107,9 @@ final class Mine {
         State s = new State();
         s.job = Job.find(); // (first: when it is over, "next" has what it did)
         s.next = Root.act("open");
+        if (stockMd5 == null) stockMd5 = Files.md5(Files.read(factory.regular));
+        s.now = Files.md5(Files.read(new File(SYSTEM)));
+        if (s.now.equals(stockMd5)) s.now = factory.md5;
         s.items.add(factory);
         File[] dirs = FONTS.listFiles();
         if (dirs != null) {
@@ -111,22 +123,22 @@ final class Mine {
                         continue;
                     }
                     if (s.job.isEmpty()) leaves.delete(); // the change to the factory font did not go through
+                    if (i.old) i = renew(i, i.md5.equals(s.now) || i.md5.equals(s.next) || i.md5.equals(chosen()));
                     s.items.add(i);
                 } catch (IOException | RuntimeException e) {
                     Files.delete(d); // a download that was cut off
                 }
             }
         }
-        if (stockMd5 == null) stockMd5 = Files.md5(Files.read(factory.regular));
-        s.now = Files.md5(Files.read(new File(SYSTEM)));
-        if (s.now.equals(stockMd5)) s.now = factory.md5;
         return s;
     }
 
     /** What a font looks like: from its download, from an earlier look, or from the internet. */
     Item sample(Font f) throws IOException, Ttf.Bad {
         try {
-            return new Item(new File(SAMPLES, f.id));
+            Item i = new Item(new File(SAMPLES, f.id));
+            if (i.old) throw new IOException("old");
+            return i;
         } catch (IOException e) {
             Item i = f.file == null ? fetch(f, f.sampleUrl(SAMPLE), SAMPLES) : fit(f, whole(f.file), f.bold == f.regular ? null : whole(f.boldFile), SAMPLES);
             Files.trim(SAMPLES, f.file == null ? 10 : 3); // (one from a drive is there with all its letters)
@@ -138,7 +150,7 @@ final class Mine {
     Item add(Font f) throws IOException, Ttf.Bad {
         if (f.file == null) return fetch(f, f.wholeUrl(), FONTS);
         Item s = sample(f); // (the drive may be out by now)
-        return save(f, Files.read(s.regular), s.bold == s.regular ? null : Files.read(s.bold), s.wider, FONTS);
+        return save(f, Files.read(s.regular), s.bold == s.regular ? null : Files.read(s.bold), s.wider, s.cut, FONTS);
     }
 
     /** A file on a USB drive. */
@@ -161,12 +173,35 @@ final class Mine {
     /** b: null when bold text has the regular letters. */
     private Item fit(Font f, byte[] r, byte[] b, File to) throws IOException, Ttf.Bad {
         Ttf stock = new Ttf(Files.read(factory.regular)), regular = new Ttf(r);
-        float scale = regular.scale(stock);
-        int wider = Math.max(0, Math.round(100 * (regular.width() * scale / stock.width() - 1)));
-        return save(f, regular.fitted(stock, scale), b == null ? null : new Ttf(b).fitted(stock, scale), wider, to);
+        return fit(f, stock, regular.scale(stock), regular, b == null ? null : new Ttf(b), to);
     }
 
-    private Item save(Font f, byte[] r, byte[] b, int wider, File to) throws IOException, Ttf.Bad {
+    private Item fit(Font f, Ttf stock, float scale, Ttf regular, Ttf bold, File to) throws IOException, Ttf.Bad {
+        Ttf.Fit x = stock.fit(scale, regular, bold);
+        int wider = Math.max(0, Math.round(100 * (regular.width() * x.scale / stock.width() - 1)));
+        return save(f, regular.fitted(stock, x), bold == null ? null : bold.fitted(stock, x), wider, x.cut, to);
+    }
+
+    /**
+     * Fits one saved by an older version anew. One that the head unit has stays as it is until it is applied again.
+     * Whatever goes wrong, the font is still there as it was.
+     */
+    private Item renew(Item i, boolean used) {
+        try {
+            Ttf stock = new Ttf(Files.read(factory.regular)), regular = new Ttf(Files.read(i.regular)), bold = i.bold == i.regular ? null : new Ttf(Files.read(i.bold));
+            Ttf.Fit x = stock.fit(1, regular, bold); // (its width was seen to)
+            i.again = used && x.changes();
+            if (i.again) return i;
+            if (x.changes()) return fit(i.font, stock, 1, regular, bold, FONTS);
+            File dir = new File(FONTS, i.font.id);
+            Files.write(new File(dir, "info"), info(i.font, i.md5, i.wider, x.cut));
+            return new Item(dir);
+        } catch (IOException | Ttf.Bad | RuntimeException e) {
+            return i;
+        }
+    }
+
+    private Item save(Font f, byte[] r, byte[] b, int wider, boolean cut, File to) throws IOException, Ttf.Bad {
         // (whole before it is in its place, where a rename puts it: the same storage)
         File dir = new File(to, f.id), part = new File(to == SAMPLES ? MEMORY : c.getCacheDir(), "part-" + f.id);
         try {
@@ -174,7 +209,7 @@ final class Mine {
             part.mkdirs();
             Files.write(new File(part, "Regular.ttf"), r);
             if (b != null) Files.write(new File(part, "Bold.ttf"), b);
-            Files.write(new File(part, "info"), (f.line + "\n" + Files.md5(r) + " " + wider).getBytes("UTF-8"));
+            Files.write(new File(part, "info"), info(f, Files.md5(r), wider, cut));
             if (!draws(new Item(part))) throw new Ttf.Bad(R.string.err_draw);
             Files.delete(dir);
             if (!part.renameTo(dir)) throw new IOException("rename");
@@ -182,6 +217,11 @@ final class Mine {
             Files.delete(part);
         }
         return new Item(dir);
+    }
+
+    /** What Item reads. */
+    private static byte[] info(Font f, String md5, int wider, boolean cut) throws IOException {
+        return (f.line + "\n" + md5 + " " + wider + (cut ? " 1" : " 0")).getBytes("UTF-8");
     }
 
     private static boolean draws(Item i) {
@@ -217,7 +257,7 @@ final class Mine {
 
     /** Has LivePatch build the head unit's font files anew; they are used from the next restart. The job's number. */
     synchronized String use(Item i) throws IOException, Root.Refused {
-        choose(i);
+        choose(i.again ? renew(i, false) : i);
         return Root.act("apply").replaceAll("[^0-9]", "");
     }
 
@@ -244,7 +284,9 @@ final class Mine {
             ZipEntry e = apk.getEntry(HOME_FONT);
             if (e == null) return null;
             Ttf own = new Ttf(Files.read(apk.getInputStream(e), (int) e.getSize()));
-            return own.sameLine(new Ttf(Files.read(factory.regular))) ? null : new Ttf(regular).fitted(own, 1);
+            if (own.sameLine(new Ttf(Files.read(factory.regular)))) return null;
+            Ttf t = new Ttf(regular);
+            return t.fitted(own, own.fit(1, t));
         } catch (IOException | Ttf.Bad e) {
             return null; // the home screen keeps the factory's
         }

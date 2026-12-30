@@ -4,10 +4,10 @@ id=font-picker
 name=Font Picker
 favicon=favicon.png
 type=application
-package-version=1.0.0
+package-version=1.0.1
 short-desc="Pick a font for the whole head unit"
 detailed-desc="Pick from Google Fonts or your own .ttf files on a USB drive, see how each looks, keep up to five and set one as the head unit's font. CarPlay, Android Auto and apps with a font of their own keep theirs. You can go back to the factory font at any time."
-changelog="Your own fonts from USB, faster previews, Kia home screen"
+changelog="Long tails on letters like g and y are no longer cut off"
 os="any"
 models="any"
 depends="usb-handler@>=1.18.0"

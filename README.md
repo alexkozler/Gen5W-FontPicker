@@ -38,6 +38,7 @@ The head unit needs an internet connection to browse and download. A font that i
 - Browsing writes no fonts to the storage: previews stay in memory, and only the ones near what is on the screen. The list of fonts is saved once a week.
 - Fonts from a USB drive have to be TrueType (`.ttf`), as the factory's are, and no larger than 16 MB. Of a variable font, which has all its weights in one file, Android 4.4 only shows the default one.
 - Every font is fitted to the factory font's line height, and a wide one is made a little smaller. If text is still wider than the factory's, the app says by how much, as some may be cut off.
+- Letters with long tails, as many handwriting fonts have, are moved up a little so that apps do not cut the tails off, and made smaller if that is not enough. For the few fonts where some would still be cut off, the app says so.
 - Letters a font does not have, such as Korean ones, come from the head unit's own fonts.
 - CarPlay, Android Auto and the N pages of N cars keep their fonts. The navigation map and the voice assistant may keep theirs as well: that has not been looked at yet.
 
@@ -52,7 +53,7 @@ The head unit needs an internet connection to browse and download. A font that i
 
 Those are 20 versions. Checked means that the package's changes to the factory apps fit that software, tried on a PC.
 
-**Used in a car:** version 0.1.0, in a 2022 Hyundai Ioniq 5 with software 260903. What is new in 1.0.0, such as the USB page, has only been tried on an Android 4.4 emulator so far. No Kia or Genesis has had it yet: Kia's home screen was tried on the emulator too.
+**Used in a car:** version 0.1.0, in a 2022 Hyundai Ioniq 5 with software 260903. What is new since then, such as the USB page, has only been tried on an Android 4.4 emulator so far. No Kia or Genesis has had it yet: Kia's home screen was tried on the emulator too.
 
 On other software NEMESIS checks this itself during the install. If a change does not fit, it does not install the package and the head unit stays as it is. That is the case with Ioniq, North America 230616, the one version of the 21 looked at that does not fit.
 

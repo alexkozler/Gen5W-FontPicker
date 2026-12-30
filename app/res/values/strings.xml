@@ -40,6 +40,8 @@
     <string name="sample_digits">ABCDEFG abcdefg 0123456789</string>
 
     <string name="note_wide">Text is about %d%% wider than in the factory font, so some may be cut off.</string>
+    <string name="note_cut">The tails of some letters may be cut off.</string>
+    <string name="note_again">Apply it again for a better fit.</string>
     <string name="note_nobold">This font has no bold: bold text looks like the rest.</string>
     <string name="note_full">Font Picker keeps %d fonts. Delete one in My Fonts to add another.</string>
     <string name="loading_font">Loading</string>

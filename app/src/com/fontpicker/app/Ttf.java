@@ -5,13 +5,17 @@ import java.util.TreeMap;
 
 /**
  * A font file: what it measures, and a copy of it that takes the room the factory font takes. The screens are laid out for the
- * factory font, so another one gets its line height, and is made a little smaller when its letters are wider.
+ * factory font, so another one gets its line height, and is made a little smaller when its letters are wider. Apps cut off what
+ * hangs out of the line: letters with long tails are moved up in it, and made smaller when that is not enough.
  */
 final class Ttf {
     /** Text as it is on the car's screens, to compare widths. */
     private static final String TYPICAL = "Navigation Media Phone Settings Bluetooth Climate 0123456789 etaoin shrdlu ETAOIN SHRDLU";
-    /** The smallest a wide font is made. */
-    private static final float SMALLEST = 0.88f;
+    private static final String LETTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    /** The smallest a wide font is made, and one with long tails. */
+    private static final float SMALLEST = 0.88f, SMALLEST_TAILS = 0.8f;
+    /** The furthest letters are moved up before they are made smaller, and what is too little to see: in parts of the size. */
+    private static final float LIFT = 0.15f, UNSEEN = 0.01f;
     /** Tables a changed size makes wrong, or that only a variable font or a printer needs. */
     private static final String DROP = "VDMX hdmx LTSH DSIG fvar gvar avar cvar HVAR MVAR STAT";
 
@@ -106,6 +110,24 @@ final class Ttf {
         return (float) sum / upm / TYPICAL.length();
     }
 
+    /** How far below and above the line's foot the letters go, in parts of the font's size. */
+    private float[] reach(String letters) throws Bad {
+        int loca = at("loca"), glyf = at("glyf");
+        boolean wide = u16(at("head") + 50) != 0;
+        float low = 0, high = 0;
+        try {
+            for (char c : letters.toCharArray()) {
+                int g = glyph(c), from = wide ? i32(loca + 4 * g) : 2 * u16(loca + 2 * g), to = wide ? i32(loca + 4 * g + 4) : 2 * u16(loca + 2 * g + 2);
+                if (from == to) continue; // (nothing to see)
+                low = Math.max(low, -(float) (short) u16(glyf + from + 4) / upm);
+                high = Math.max(high, (float) (short) u16(glyf + from + 8) / upm);
+            }
+        } catch (IndexOutOfBoundsException e) {
+            throw new Bad(R.string.err_damaged);
+        }
+        return new float[] {low, high};
+    }
+
     /** Do lines of text take the same room above and below in both? */
     boolean sameLine(Ttf f) throws Bad {
         int v = at("hhea"), fv = f.at("hhea");
@@ -118,9 +140,43 @@ final class Ttf {
         return Math.max(SMALLEST, Math.min(1, factory.width() / width()));
     }
 
-    /** The font at that scale, with the factory font's line height. */
-    byte[] fitted(Ttf factory, float scale) throws Bad {
-        int size = Math.min(16384, Math.round(upm / scale)), total = 0;
+    /** How letters get into a line: their size, how far they are moved up, and whether tails still hang out of it. */
+    static final class Fit {
+        final float scale, lift;
+        final boolean cut;
+
+        Fit(float scale, float lift, boolean cut) {
+            this.scale = scale;
+            this.lift = lift;
+            this.cut = cut;
+        }
+
+        boolean changes() {
+            return scale != 1 || lift != 0;
+        }
+    }
+
+    /** For this font's line: scale is what the others' width asks for, null a bold there is not. */
+    Fit fit(float scale, Ttf... others) throws Bad {
+        int v = at("hhea");
+        float[] own = reach(LETTERS);
+        float above = Math.max(own[1], (float) (short) u16(v + 4) / upm), below = Math.max(own[0], -(float) (short) u16(v + 6) / upm);
+        float low = 0, high = 0;
+        for (Ttf t : others) {
+            if (t == null) continue;
+            float[] r = t.reach(LETTERS);
+            low = Math.max(low, r[0]);
+            high = Math.max(high, r[1]);
+        }
+        float s = Math.min(scale, Math.min((below + LIFT) / low, (above + below) / (low + high)));
+        s = Math.max(s, Math.min(scale, SMALLEST_TAILS));
+        float out = s * low - below, lift = Math.min(Math.max(0, out), above - s * high); // (below 0: down, for very tall ones)
+        return new Fit(s, Math.abs(lift) < UNSEEN ? 0 : lift, out - lift > UNSEEN);
+    }
+
+    /** The font at that size, in the factory font's line. */
+    byte[] fitted(Ttf factory, Fit fit) throws Bad {
+        int size = Math.min(16384, Math.round(upm / fit.scale)), total = 0;
         Map<String, int[]> keep = new TreeMap<>(tables);
         for (String t : DROP.split(" ")) keep.remove(t);
         for (int[] t : keep.values()) total += t[1] + 3 & ~3;
@@ -137,7 +193,7 @@ final class Ttf {
             out.tables.put(t.getKey(), new int[] {at, len});
             at += len + 3 & ~3;
         }
-        out.lines(factory, size);
+        out.lines(factory, size, Math.round(fit.lift * size));
         for (Map.Entry<String, int[]> t : out.tables.entrySet()) {
             int e = 12 + 16 * i++, from = t.getValue()[0], len = t.getValue()[1];
             for (int k = 0; k < 4; k++) out.b[e + k] = (byte) t.getKey().charAt(k);
@@ -156,14 +212,15 @@ final class Ttf {
         cmap = 0;
     }
 
-    private void lines(Ttf f, int size) throws Bad {
+    private void lines(Ttf f, int size, int lift) throws Bad {
         int head = at("head"), hhea = at("hhea"), fh = f.at("head"), fv = f.at("hhea");
         float r = (float) size / f.upm;
-        int up = Math.round((short) f.u16(fv + 4) * r), down = Math.round((short) f.u16(fv + 6) * r), gap = Math.round((short) f.u16(fv + 8) * r);
+        // (letters move up when the line is said to start and end that much lower)
+        int up = Math.round((short) f.u16(fv + 4) * r) - lift, down = Math.round((short) f.u16(fv + 6) * r) - lift, gap = Math.round((short) f.u16(fv + 8) * r);
         put32(head + 8, 0); // the sum of all, last
         put16(head + 18, size);
-        put16(head + 38, Math.round((short) f.u16(fh + 38) * r));
-        put16(head + 42, Math.round((short) f.u16(fh + 42) * r));
+        put16(head + 38, Math.round((short) f.u16(fh + 38) * r) - lift);
+        put16(head + 42, Math.round((short) f.u16(fh + 42) * r) - lift);
         put16(hhea + 4, up);
         put16(hhea + 6, down);
         put16(hhea + 8, gap);

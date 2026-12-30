@@ -720,8 +720,12 @@ public class MainActivity extends Activity {
 
         boolean bad = shown == null && error != null && picked.file != null; // a file that is no good stays that way
         List<String> notes = new ArrayList<>();
-        if (shown != null && shown.wider > 2) notes.add(getString(R.string.note_wide, shown.wider));
+        Mine.Item fit = shown != null && here != null ? here : shown;
+        if (fit != null && fit.wider > 2) notes.add(getString(R.string.note_wide, fit.wider));
+        if (fit != null && fit.cut) notes.add(getString(R.string.note_cut));
         if (picked.bold == picked.regular && !bad) notes.add(getString(R.string.note_nobold));
+        boolean again = here != null && here.again;
+        if (again) notes.add(getString(R.string.note_again));
         if (full && !bad) notes.add(getString(R.string.note_full, Mine.MAX));
         say(note, TextUtils.join("\n", notes));
 
@@ -729,7 +733,7 @@ public class MainActivity extends Activity {
         status.setTextColor(error != null ? Ui.ERROR : now && next ? Ui.OK : Ui.SECONDARY);
 
         int label = busy != 0 ? busy : bad ? 0 : shown == null ? R.string.retry : here == null && picked.isGoogles() ? R.string.download
-                : !next ? R.string.set : now ? 0 : R.string.restart;
+                : !next || again ? R.string.set : now ? 0 : R.string.restart;
         act.setTag(label);
         act.setVisibility(label == 0 || state == null ? View.GONE : View.VISIBLE);
         if (label != 0) act.setText(label == R.string.set && Ui.narrow(this) ? R.string.set_short : label);
