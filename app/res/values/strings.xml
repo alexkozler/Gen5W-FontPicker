@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Font Picker</string>
+
+    <string name="rail_browse">Browse</string>
+    <string name="rail_mine">My Fonts</string>
+    <string name="rail_usb">USB</string>
+    <string name="browse">Google Fonts</string>
+    <string name="browse_sub">%,d</string>
+    <string name="mine">My Fonts</string>
+    <string name="mine_sub">%1$d of %2$d</string>
+    <string name="usb">USB Drive</string>
+    <string name="search">Search</string>
+    <string name="suggested">Suggested</string>
+    <string name="sans">Sans</string>
+    <string name="serif">Serif</string>
+    <string name="display">Display</string>
+    <string name="hand">Handwriting</string>
+    <string name="mono">Mono</string>
+
+    <string name="loading_list">Loading the list of fonts</string>
+    <string name="none_found">No font by that name</string>
+    <string name="usb_none">Insert a USB drive with .ttf files on its root\n(not in a folder).</string>
+    <string name="usb_empty">No .ttf files on the root of this USB drive.\nFiles in folders are not listed.</string>
+    <string name="retry">Try Again</string>
+    <string name="pick_one">Pick a font to see it</string>
+
+    <string name="factory">Factory Font</string>
+    <string name="factory_meta">The one the head unit came with</string>
+    <string name="meta">%1$s · %2$s license</string>
+    <string name="usb_meta">From a USB drive</string>
+    <string name="tag_now">In use</string>
+    <string name="tag_next">After restart</string>
+    <string name="tag_here">Downloaded</string>
+
+    <!-- What the preview says, in the font it shows -->
+    <string name="sample_title">Navigation  Media  Phone</string>
+    <string name="sample_big">11:47 PM   72°F</string>
+    <string name="sample_text">The quick brown fox jumps over the lazy dog</string>
+    <string name="sample_digits">ABCDEFG abcdefg 0123456789</string>
+
+    <string name="note_wide">Text is about %d%% wider than in the factory font, so some may be cut off.</string>
+    <string name="note_nobold">This font has no bold: bold text looks like the rest.</string>
+    <string name="note_full">Font Picker keeps %d fonts. Delete one in My Fonts to add another.</string>
+    <string name="loading_font">Loading</string>
+
+    <string name="download">Download</string>
+    <string name="downloading">Downloading</string>
+    <string name="set">Apply Font</string>
+    <string name="set_short">Apply</string>
+    <string name="setting">Preparing</string>
+    <string name="delete">Delete</string>
+    <string name="restart">Restart Now</string>
+    <string name="in_use">The head unit uses this font.</string>
+    <string name="waiting">Used everywhere from the next restart.</string>
+    <string name="ask_restart">Restart the Head Unit?</string>
+    <string name="ask_restart_text">Sound, navigation and the camera are off until it is back. Do this parked.</string>
+    <string name="ask_delete">Delete %s?</string>
+    <string name="ask_delete_now">The head unit uses this font. It goes back to the factory font from the next restart.</string>
+    <string name="ask_delete_next">It was to be used from the next restart. The head unit will use the factory font instead.</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="slow">No answer yet. Is the head unit online?</string>
+    <string name="err_offline">No internet connection.</string>
+    <string name="err_secure">No secure connection. Is the head unit\'s date right?</string>
+    <string name="err_server">The font server did not answer as expected (%s).</string>
+    <string name="err_font">This font cannot be used here: %s.</string>
+    <string name="err_letters">it has no plain letters and digits</string>
+    <string name="err_kind">it is not a TrueType font</string>
+    <string name="err_large">its file is over 16 MB</string>
+    <string name="err_usb">the USB drive cannot be read</string>
+    <string name="err_damaged">its file is damaged</string>
+    <string name="err_draw">the head unit cannot draw it</string>
+    <string name="err_save">Could not save the font. Is the storage full?</string>
+    <string name="err_root">NEMESIS did not answer. Restart the head unit and try again.</string>
+    <string name="err_set">Not changed: %s</string>
+</resources>

@@ -1,0 +1,11 @@
+C Lcom/android/settings2/bluetooth/iP;
+K aH(Landroid/content/Context;)Landroid/graphics/Typeface;
+M 2c10c848fd5c909a 0 3
+H 1 4 0 6 61394849a89b43cc 3
+const-string v0, "devicedefault"
+const/4 v1, 0x0
+invoke-static {v0, v1}, Landroid/graphics/Typeface;->create(Ljava/lang/String;I)Landroid/graphics/Typeface;
+H 5 27 3 29 a337d66a3fef40be 0
+H 28 54 26 55 29766973a46cf336 0
+E
+R Landroid/graphics/Typeface; create(Ljava/lang/String;I)Landroid/graphics/Typeface;

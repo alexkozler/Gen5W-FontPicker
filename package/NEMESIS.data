@@ -1,0 +1,83 @@
+[nemesis]
+version=1.3
+id=font-picker
+name=Font Picker
+favicon=favicon.png
+type=application
+package-version=1.0.0
+short-desc="Pick a font for the whole head unit"
+detailed-desc="Pick from Google Fonts or your own .ttf files on a USB drive, see how each looks, keep up to five and set one as the head unit's font. CarPlay, Android Auto and apps with a font of their own keep theirs. You can go back to the factory font at any time."
+changelog="Your own fonts from USB, faster previews, Kia home screen"
+os="any"
+models="any"
+depends="usb-handler@>=1.18.0"
+postinstall=scripts/post.sh
+postuninstall=scripts/postun.sh
+
+[app.0]
+kind=apk
+path=app/FontPicker.apk
+package=com.fontpicker.app
+component=com.fontpicker.app/com.fontpicker.app.MainActivity
+
+; input= names what the tool reads besides its target: only what a new choice changes is built again
+[patch.1]
+target=/system/fonts/Mobis-Regular.ttf
+engine=exec
+tool=bin/lp-font.sh
+args=face Regular
+input=/data/fontpicker/set/on,/data/fontpicker/set/Regular.ttf
+
+[patch.2]
+target=/system/fonts/Mobis-Bold.ttf
+engine=exec
+tool=bin/lp-font.sh
+args=face Bold
+input=/data/fontpicker/set/on,/data/fontpicker/set/Bold.ttf
+
+[patch.3]
+target=/system/etc/system_fonts.xml
+engine=exec
+tool=bin/lp-font.sh
+args=list
+input=/data/fontpicker/set/on,/data/fontpicker/set/Home.ttf
+
+[patch.4]
+target=/system/etc/fallback_fonts.xml
+engine=exec
+tool=bin/lp-font.sh
+args=backup
+input=/data/fontpicker/set/on
+optional=1
+
+; Bluetooth settings has a font file of its own for its lists: with this it uses the head unit's font, set or factory
+[patch.5]
+target=/system/app/HKMC_BtSettings.odex
+engine=dex
+app=HKMC_BtSettings
+pack=files/porter
+optional=1
+
+; Kia's home screen and home settings have a font file of their own as well, in a lower line. While a font is set they get it in
+; that line, in a file the head unit does not use then; with the factory font they open theirs as before. The other brands' never ask
+[patch.6]
+target=/system/fonts/Roboto-ThinItalic.ttf
+engine=exec
+tool=bin/lp-font.sh
+args=face Home
+input=/data/fontpicker/set/on,/data/fontpicker/set/Home.ttf
+optional=1
+
+[patch.7]
+target=/system/app/Launcher_WP3.odex
+engine=dex
+app=Launcher_WP3
+pack=files/porter
+optional=1
+
+[patch.8]
+target=/system/app/HKMC_HomeSetting_WP.odex
+engine=dex
+app=HKMC_HomeSetting_WP
+pack=files/porter
+optional=1

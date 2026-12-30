@@ -1,0 +1,19 @@
+C Lcom/android/launcher3/utils/S;
+K W(Ljava/lang/String;)Landroid/graphics/Typeface;
+M 379bd6919527ff73 0 1
+H 6 6 4 8 b592927c7d3596d9 11
+const-string v0, "fontpicker-home"
+const/4 v1, 0x0
+invoke-static {v0, v1}, Landroid/graphics/Typeface;->create(Ljava/lang/String;I)Landroid/graphics/Typeface;
+move-result-object v0
+sget-object v1, Landroid/graphics/Typeface;->DEFAULT:Landroid/graphics/Typeface;
+invoke-virtual {v0, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+move-result v1
+if-nez v1, :factory
+return-object v0
+:factory
+const/4 v0, 0x0
+E
+R Landroid/graphics/Typeface; DEFAULT:Landroid/graphics/Typeface;
+R Landroid/graphics/Typeface; create(Ljava/lang/String;I)Landroid/graphics/Typeface;
+R Ljava/lang/Object; equals(Ljava/lang/Object;)Z

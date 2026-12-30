@@ -1,0 +1,18 @@
+C Lcom/hkmc/system/app/homesetting/c/o;
+K b(Landroid/content/Context;Ljava/lang/String;)Landroid/graphics/Typeface;
+M 609dfae95a1170b7 0 1
+H 9 9 7 11 f83004ec86b83b91 10
+const-string v0, "fontpicker-home"
+const/4 v2, 0x0
+invoke-static {v0, v2}, Landroid/graphics/Typeface;->create(Ljava/lang/String;I)Landroid/graphics/Typeface;
+move-result-object v0
+sget-object v2, Landroid/graphics/Typeface;->DEFAULT:Landroid/graphics/Typeface;
+invoke-virtual {v0, v2}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+move-result v2
+if-nez v2, :factory
+return-object v0
+:factory
+E
+R Landroid/graphics/Typeface; DEFAULT:Landroid/graphics/Typeface;
+R Landroid/graphics/Typeface; create(Ljava/lang/String;I)Landroid/graphics/Typeface;
+R Ljava/lang/Object; equals(Ljava/lang/Object;)Z

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Easy to read on a car's screen. Ones the catalog no longer has are left out. -->
+    <string-array name="suggested_fonts">
+        <item>Inter</item>
+        <item>Open Sans</item>
+        <item>Montserrat</item>
+        <item>Poppins</item>
+        <item>Lato</item>
+        <item>Roboto</item>
+        <item>Source Sans 3</item>
+        <item>Noto Sans</item>
+        <item>Nunito</item>
+        <item>Raleway</item>
+        <item>Work Sans</item>
+        <item>Rubik</item>
+        <item>Ubuntu</item>
+        <item>Quicksand</item>
+        <item>Barlow</item>
+        <item>Mulish</item>
+        <item>DM Sans</item>
+        <item>Manrope</item>
+        <item>Outfit</item>
+        <item>Figtree</item>
+        <item>Plus Jakarta Sans</item>
+        <item>Lexend</item>
+        <item>Atkinson Hyperlegible</item>
+        <item>Exo 2</item>
+        <item>Titillium Web</item>
+        <item>Fira Sans</item>
+        <item>IBM Plex Sans</item>
+        <item>Public Sans</item>
+        <item>Red Hat Display</item>
+        <item>Urbanist</item>
+        <item>Sora</item>
+        <item>Space Grotesk</item>
+        <item>Overpass</item>
+        <item>Saira</item>
+        <item>Rajdhani</item>
+        <item>Kanit</item>
+        <item>Jost</item>
+        <item>Josefin Sans</item>
+        <item>Comfortaa</item>
+        <item>Varela Round</item>
+        <item>Oxanium</item>
+        <item>Orbitron</item>
+    </string-array>
+</resources>

@@ -1,0 +1,4 @@
+# LF everywhere, on Windows too: the scripts run in the head unit's shell
+* text=auto eol=lf
+*.png binary
+*.zip binary

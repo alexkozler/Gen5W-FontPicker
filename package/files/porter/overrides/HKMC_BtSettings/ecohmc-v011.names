@@ -1,0 +1,2 @@
+Name hint for LivePatch: Bluetooth settings on the 2023 firmware V011 (ECOHMC.USA, 231215), whose code is too old for the name to be found by comparing.
+M	Lcom/android/settings2/bluetooth/iP;->aH(Landroid/content/Context;)Landroid/graphics/Typeface;	aA
